@@ -30,6 +30,17 @@ export default function App() {
     fetchItems();
   }, []);
 
+  async function handleItemAdded(created) {
+    if (created && created.name) {
+      setItems((prev) =>
+        prev.some((i) => i.id === created.id || i.name === created.name)
+          ? prev
+          : [...prev, created]
+      );
+    }
+    await fetchItems();
+  }
+
   return (
     <div>
       <h1>Items</h1>
@@ -46,7 +57,7 @@ export default function App() {
         ) : (
           <>
             <ItemList items={items} onSelect={setSelectedItem} />
-            <AddItemForm onItemAdded={fetchItems} />
+            <AddItemForm onItemAdded={handleItemAdded} />
           </>
         )
       )}

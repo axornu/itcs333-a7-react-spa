@@ -31,9 +31,10 @@ export default function AddItemForm({ onItemAdded }) {
         throw new Error(`Failed to add item (${res.status})`);
       }
 
+      const created = await res.json().catch(() => null);
       setName('');
       setDescription('');
-      await onItemAdded();
+      await onItemAdded?.(created);
     } catch (err) {
       setValidationError(err.message || 'Failed to add item.');
     } finally {

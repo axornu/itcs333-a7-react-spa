@@ -8,6 +8,9 @@ export default function ItemDetail({ item, onBack }) {
       </button>
       <h2>{item.name}</h2>
       {item.description && <p>{item.description}</p>}
+      {item.price !== undefined && item.price !== null && (
+        <p>Price: ${item.price}</p>
+      )}
       <p>ID: {item.id}</p>
     </div>
   );
