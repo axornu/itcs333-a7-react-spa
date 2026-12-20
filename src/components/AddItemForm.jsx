@@ -4,8 +4,7 @@ export default function AddItemForm({ onItemAdded }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [validationError, setValidationError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-
+  
   async function handleSubmit(e) {
     e.preventDefault();
     setValidationError('');
