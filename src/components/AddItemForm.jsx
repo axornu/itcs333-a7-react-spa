@@ -16,15 +16,17 @@ export default function AddItemForm({ onItemAdded }) {
       return;
     }
 
+    const payload = {
+      name: trimmedName,
+      description: description.trim(),
+    };
+
     setSubmitting(true);
     try {
       const res = await fetch('/api/items', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: trimmedName,
-          description: description.trim(),
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
@@ -34,7 +36,7 @@ export default function AddItemForm({ onItemAdded }) {
       const created = await res.json().catch(() => null);
       setName('');
       setDescription('');
-      await onItemAdded?.(created);
+      await onItemAdded?.(created ?? payload);
     } catch (err) {
       setValidationError(err.message || 'Failed to add item.');
     } finally {
