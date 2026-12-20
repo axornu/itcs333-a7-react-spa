@@ -1,13 +1,55 @@
-// ITCS333 A7 starter — root component.
-// Build your app here (or split into components in src/components/).
-// The API base is /api/items (mocked in tests and in dev via src/mocks).
+import { useEffect, useState } from 'react';
+import ItemList from './components/ItemList';
+import ItemDetail from './components/ItemDetail';
+import AddItemForm from './components/AddItemForm';
 
 export default function App() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selectedItem, setSelectedItem] = useState(null);
+
+  async function fetchItems() {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch('/api/items');
+      if (!res.ok) {
+        throw new Error(`Failed to fetch items (${res.status})`);
+      }
+      const data = await res.json();
+      setItems(Array.isArray(data) ? data : data.items || []);
+    } catch (err) {
+      setError(err.message || 'Something went wrong while loading items.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchItems();
+  }, []);
+
   return (
     <div>
       <h1>Items</h1>
-      {/* TODO: list view, detail view, add-form, loading & error states */}
-      <p>TODO: implement the Items app (see README).</p>
+
+      {loading && <p role="status">Loading...</p>}
+      {error && <p role="alert">{error}</p>}
+
+      {!loading && !error && (
+        selectedItem ? (
+          <ItemDetail
+            item={selectedItem}
+            onBack={() => setSelectedItem(null)}
+          />
+        ) : (
+          <>
+            <ItemList items={items} onSelect={setSelectedItem} />
+            <AddItemForm onItemAdded={fetchItems} />
+          </>
+        )
+      )}
     </div>
   );
 }
